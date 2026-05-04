@@ -1,0 +1,22 @@
+{
+  "C_Cpp.intelliSenseEngine": "default",
+  "idf.espIdfPath": "/Users/quannguyenhoang/Documents/esp/esp-idf/v5.5.2/esp-idf",
+  "idf.pythonInstallPath": "/usr/bin/python3",
+  "idf.openOcdConfigs": [
+    "board/esp32s3-builtin.cfg"
+  ],
+  "idf.port": "/dev/tty.usbmodem101",
+  "idf.toolsPath": "/Users/quannguyenhoang/Documents/esp/.espressif",
+  "idf.customExtraVars": {
+    "IDF_TARGET": "esp32s3",
+    "OPENOCD_USB_ADAPTER_LOCATION": "2-1.1"
+  },
+  "clangd.path": "/Users/quannguyenhoang/Documents/esp/.espressif/tools/esp-clang/esp-19.1.2_20250312/esp-clang/bin/clangd",
+  "clangd.arguments": [
+    "--background-index",
+    "--query-driver=**",
+    "--compile-commands-dir=/Users/quannguyenhoang/Documents/dash-cam/build"
+  ],
+  "idf.flashType": "UART",
+  "idf.currentSetup": "/Users/quannguyenhoang/Documents/esp/esp-idf/v5.5.2/esp-idf"
+}

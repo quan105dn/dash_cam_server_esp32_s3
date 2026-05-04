@@ -1,0 +1,184 @@
+#
+# ===== Console / Logging (ổn định debug, tránh rớt USB) =====
+#
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_UART=y
+CONFIG_ESP_CONSOLE_UART_NUM=0
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+# Keep secondary USB Serial/JTAG logging enabled so monitor can verify app boot.
+# CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG is not set
+# CONFIG_ESP_CONSOLE_USB_CDC is not set
+CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG=y
+
+#
+# ===== PSRAM (ổn định) =====
+#
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_TYPE_AUTO=y
+CONFIG_SPIRAM_BOOT_HW_INIT=y
+CONFIG_SPIRAM_BOOT_INIT=y
+CONFIG_SPIRAM_PRE_CONFIGURE_MEMORY_PROTECTION=y
+
+# Bắt đầu với 40MHz cho chắc
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_SPEED=80
+
+# Tránh memory test lúc init (đỡ rớt/đỡ lâu)
+# CONFIG_SPIRAM_MEMTEST is not set
+
+# Cho malloc() dùng PSRAM
+CONFIG_SPIRAM_USE_MALLOC=y
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=16384
+CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=32768
+
+# Không đẩy stack task ra PSRAM (dashcam realtime)
+# CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM is not set
+
+# Không đẩy .bss/.noinit ra PSRAM (ổn định hơn)
+# CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY is not set
+# CONFIG_SPIRAM_ALLOW_NOINIT_SEG_EXTERNAL_MEMORY is not set
+
+#
+# ===== LWIP / WiFi (tránh “ảo tưởng tối ưu” khi chưa ổn định) =====
+#
+# Tạm thời không ép WiFi/LWIP allocate vào PSRAM trước
+# CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP is not set
+#
+# ===== LWIP TCP/IP Stack (Video Streaming Optimization) =====
+#
+# iOS Safari sends 3-5 concurrent Range requests
+CONFIG_LWIP_MAX_SOCKETS=16
+
+# Phase 2: TCP Tuning for iOS Safari
+# iOS TCP window typically 32-64KB (power save mode)
+# Match iOS window size instead of using large buffers (reduces bufferbloat)
+
+# CRITICAL: Must set TCP window parameters using LWIP API approach
+# Direct CONFIG_LWIP_TCP_SND_BUF_DEFAULT may be overridden by menuconfig
+# Use explicit per-PCB tuning instead
+
+# TCP receive mailbox: 12 slots (enough for iOS burst, not excessive)
+CONFIG_LWIP_TCPIP_RECVMBOX_SIZE=12
+
+# TCP send/receive buffer: Set to 32KB (match iOS window)
+# Note: These may need runtime tuning via tcp_sndbuf() API
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=40960
+CONFIG_LWIP_TCP_WND_DEFAULT=40960
+
+# Ensure recv buffer equals window size
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=6
+
+# TCP retransmission: more retries for iOS slow/lossy Wi-Fi
+# 6 retries (default 12 too aggressive)
+CONFIG_LWIP_TCP_MAXRTX=6
+# SYN retries for connection setup
+CONFIG_LWIP_TCP_SYNMAXRTX=3
+
+# TCP keep-alive is tuned per socket in components/network/http_server.c.
+
+# TCP MSS: 1460 bytes (standard Ethernet MTU - 40)
+CONFIG_LWIP_TCP_MSS=1460
+
+# TCP oversize: batch data up to MSS (reduce packet overhead)
+CONFIG_LWIP_TCP_OVERSIZE_MSS=y
+
+# TCP out-of-order queue: buffer reordered packets (critical for Wi-Fi)
+CONFIG_LWIP_TCP_QUEUE_OOSEQ=y
+
+# TCP Selective ACK: reduce retransmissions by 30-50% on lossy Wi-Fi
+CONFIG_LWIP_TCP_SACK_OUT=y
+
+# TCPIP task priority and stack (network processing)
+CONFIG_LWIP_TCPIP_TASK_PRIO=20
+CONFIG_LWIP_TCPIP_TASK_STACK_SIZE=4096
+
+# Socket receive buffer (per-socket buffering)
+CONFIG_LWIP_SO_RCVBUF=y
+
+# LWIP IRAM optimization (place critical code in IRAM for speed)
+CONFIG_LWIP_IRAM_OPTIMIZATION=y
+CONFIG_LWIP_EXTRA_IRAM_OPTIMIZATION=y
+#
+# ===== HTTP Server (video stream) =====
+#
+# Request/Response headers
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+CONFIG_HTTPD_MAX_URI_LEN=512
+
+# Purge buffer: 8KB (handle TCP buffer overflow gracefully)
+CONFIG_HTTPD_PURGE_BUF_LEN=8192
+
+# Error handling
+CONFIG_HTTPD_ERR_RESP_NO_DELAY=y
+
+# Websocket: tắt (không dùng)
+# CONFIG_HTTPD_WS_SUPPORT is not set
+
+# HTTP server timeouts are configured at runtime in components/network/http_server.c.
+
+#
+# ===== Wi-Fi AP Optimization =====
+#
+# RX buffers (handle incoming uploads + multiple clients)
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=16
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=64
+
+# TX buffers (handle outgoing video streams)
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER=y
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=40
+
+# AMPDU aggregation (batch Wi-Fi frames → 20-30% throughput gain)
+CONFIG_ESP_WIFI_AMPDU_TX_ENABLED=y
+CONFIG_ESP_WIFI_TX_BA_WIN=16
+CONFIG_ESP_WIFI_AMPDU_RX_ENABLED=y
+CONFIG_ESP_WIFI_RX_BA_WIN=16
+
+# IRAM optimization (fast Wi-Fi interrupt handling)
+CONFIG_ESP_WIFI_IRAM_OPT=y
+
+# Wi-Fi task pinning (Wi-Fi driver on Core 0)
+CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_0=y
+
+#
+# ===== FatFS Long Filename Support =====
+#
+# Bật Long Filename (LFN) để hỗ trợ tên file dài (>8.3 format)
+# Use heap allocation for LFN buffer (255 bytes per file)
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_MAX_LFN=255
+# CONFIG_FATFS_LFN_NONE is not set
+# CONFIG_FATFS_LFN_STACK is not set
+
+#
+# ===== CPU & System =====
+#
+CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=5
+
+# CPU Frequency: 240MHz for production (50% faster, +40mA power)
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240
+# CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160 is not set
+
+#
+# ===== Flash & Partition =====
+#
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
+
+# ===============================
+# Disable SPI Flash High Performance Mode
+# ===============================
+# CONFIG_SPI_FLASH_HPM_ON is not set
+
+# ===============================
+# Disable encrypted read/write for flash
+# ===============================
+# CONFIG_SPI_FLASH_ENABLE_ENCRYPTED_READ_WRITE is not set
