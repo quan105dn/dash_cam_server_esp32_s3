@@ -5,6 +5,7 @@ ESP-IDF firmware for ESP32-S3 that turns the device into a Wi-Fi Access Point an
 ## Key Features
 
 - Standalone Wi-Fi Access Point, no external router required.
+- WPA2/WPA3 Transition Mode — WPA3 clients use SAE automatically; WPA2 clients remain compatible.
 - HTTP server available at `http://192.168.1.1:9080`.
 - Web app embedded directly in firmware.
 - REST API for video and system status management.
@@ -48,7 +49,7 @@ SDMMC GPIO mapping:
 | Device IP | `192.168.1.1` |
 | Channel | `1` |
 | Max clients | `4` |
-| Auth | WPA2-PSK |
+| Auth | WPA2/WPA3 Transition (SAE) |
 
 After flashing the firmware, connect to the Wi-Fi above and open:
 
@@ -68,7 +69,7 @@ http://192.168.1.1:9080/api/v1
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/system/status` | SD card status |
+| `GET` | `/system/status` | Firmware version and SD card status |
 | `GET` | `/system/storage` | SD card capacity and usage |
 
 ### Video
@@ -95,6 +96,7 @@ Valid filenames may contain only letters, numbers, `.`, `_`, and `-`, must be at
 ├── assets/images/           # Assets embedded into firmware
 ├── docs/                    # Documentation, product image, and screenshots
 ├── partitions.csv           # Partition table
+├── version.txt              # Firmware version (read by ESP-IDF at build time)
 └── sdkconfig.defaults       # ESP-IDF default configuration
 ```
 

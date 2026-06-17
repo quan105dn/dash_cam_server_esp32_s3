@@ -1,7 +1,7 @@
 # DashCam Storage Server - Technical Specification
 
-Document version: 1.0  
-Last updated: 2026-05-04  
+Document version: 1.1  
+Last updated: 2026-06-17  
 Firmware project: `dash-cam`  
 Platform: ESP-IDF / ESP32-S3
 
@@ -97,7 +97,9 @@ The firmware automatically falls back through this sequence if mounting fails.
 | Mode | Access Point |
 | SSID | `CA-DR10CBJ_512980M10` |
 | Password | `512980M10_345678` |
-| Auth | WPA2-PSK |
+| Auth | WPA2/WPA3 Transition (SAE) |
+| SAE PWE method | H2E + Hunt-and-Peck (`WPA3_SAE_PWE_BOTH`) |
+| PMF | Capable, not required (allows WPA2 clients) |
 | Channel | 1 |
 | Max clients | 4 |
 | AP IP | `192.168.1.1` |
@@ -177,12 +179,13 @@ New sockets are tuned for streaming:
 
 #### `GET /api/v1/system/status`
 
-Returns SD card mount status.
+Returns firmware version and SD card mount status.
 
 Example response:
 
 ```json
 {
+  "firmwareVersion": "1.0.0",
   "sdCardMounted": true
 }
 ```
@@ -375,12 +378,13 @@ Notable settings in `sdkconfig.defaults`:
 - HTTP purge buffer: 8 KB.
 - Watchdog enabled, 5-second timeout.
 - FatFS long filename support enabled.
+- WPA3 SAE support enabled: `CONFIG_ESP_WIFI_SOFTAP_SAE_SUPPORT`, `CONFIG_ESP_WIFI_ENABLE_WPA3_SAE`, `CONFIG_ESP_WIFI_ENABLE_SAE_PK`, `CONFIG_ESP_WIFI_ENABLE_SAE_H2E`.
 
 ## 11. Logging and Operation
 
 Main boot logs:
 
-- `DashCam Storage Server Starting`
+- `DashCam Storage Server Starting (vX.Y.Z)` — firmware version from `version.txt`
 - `NVS initialized`
 - SD card mount result.
 - Wi-Fi AP startup result.
@@ -406,7 +410,8 @@ Video logs:
 
 Implemented in firmware:
 
-- Standalone Wi-Fi AP.
+- Standalone Wi-Fi AP with WPA2/WPA3 Transition Mode (SAE).
+- Firmware version exposed via `version.txt` and `/api/v1/system/status`.
 - SDMMC SD card storage.
 - Full REST API for list, stream, upload, and delete.
 - System API for status/storage.
@@ -436,6 +441,7 @@ Not found in the current source code:
 - System API: `components/api/api_system.c`
 - Web UI: `components/ui/ui_handlers.c`
 - Build configuration: `sdkconfig.defaults`
+- Firmware version: `version.txt`
 - Partition table: `partitions.csv`
 - Product image: `docs/product_overview.png`
 - Web app screenshot: `docs/screenshot_webapp_local.png`
