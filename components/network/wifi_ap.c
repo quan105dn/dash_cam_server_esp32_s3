@@ -59,11 +59,12 @@ esp_err_t wifi_ap_init(void)
             .channel = WIFI_AP_CHANNEL,
             .password = WIFI_AP_PASSWORD,
             .max_connection = WIFI_AP_MAX_CONN,
-            .authmode = WIFI_AUTH_WPA2_PSK,
+            .authmode = WIFI_AUTH_WPA2_WPA3_PSK,
             .pmf_cfg = {
                 .required = false,
             },
-            .beacon_interval = 100,  // Default 100ms - balance between power and responsiveness
+            .sae_pwe_h2e = WPA3_SAE_PWE_BOTH,
+            .beacon_interval = 100,
         },
     };
     
@@ -80,7 +81,7 @@ esp_err_t wifi_ap_init(void)
     
     ESP_LOGI(TAG, "Wi-Fi AP started. SSID: %s, Password: %s, IP: 192.168.1.1",
              WIFI_AP_SSID, WIFI_AP_PASSWORD);
-    ESP_LOGI(TAG, "Wi-Fi Config: HT40 (40MHz), Power Save: OFF");
+    ESP_LOGI(TAG, "Wi-Fi Config: WPA2/WPA3 Transition Mode, SAE H2E+HnP, HT40, Power Save: OFF");
     
     return ESP_OK;
 }

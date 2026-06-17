@@ -182,3 +182,11 @@ CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
 # Disable encrypted read/write for flash
 # ===============================
 # CONFIG_SPI_FLASH_ENABLE_ENCRYPTED_READ_WRITE is not set
+
+#
+# ===== Wi-Fi WPA3 (Transition Mode) =====
+#
+CONFIG_ESP_WIFI_SOFTAP_SAE_SUPPORT=y
+CONFIG_ESP_WIFI_ENABLE_WPA3_SAE=y
+CONFIG_ESP_WIFI_ENABLE_SAE_PK=y
+CONFIG_ESP_WIFI_ENABLE_SAE_H2E=y
