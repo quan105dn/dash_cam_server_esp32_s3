@@ -1,5 +1,6 @@
 #include "api_system.h"
 #include "esp_log.h"
+#include "esp_app_desc.h"
 #include "sdcard.h"
 #include "cJSON.h"
 #include "ff.h"  // FatFS API
@@ -81,7 +82,10 @@ static esp_err_t system_status_handler(httpd_req_t *req)
 {
     ESP_LOGI(TAG, "GET /api/v1/system/status");
     
+    const esp_app_desc_t *app_desc = esp_app_get_description();
+
     cJSON *root = cJSON_CreateObject();
+    cJSON_AddStringToObject(root, "firmwareVersion", app_desc->version);
     cJSON_AddBoolToObject(root, "sdCardMounted", sdcard_is_mounted());
     
     char *json_str = cJSON_PrintUnformatted(root);

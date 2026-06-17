@@ -2,6 +2,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
+#include "esp_app_desc.h"
 #include "nvs_flash.h"
 
 // Component headers
@@ -13,7 +14,7 @@ static const char *TAG = "main";
 
 void app_main(void)
 {
-    ESP_LOGI(TAG, "=== DashCam Storage Server Starting ===");
+    ESP_LOGI(TAG, "=== DashCam Storage Server Starting (v%s) ===", esp_app_get_description()->version);
     
     // Reduce HTTP server log verbosity
     esp_log_level_set("httpd_txrx", ESP_LOG_ERROR);
